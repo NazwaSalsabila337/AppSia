@@ -1,0 +1,220 @@
+<?php
+require_once('koneksi.php');
+$query = "SELECT * FROM tbl_pengguna WHERE username='$_SESSION[username]'";
+$exec = mysqli_query($koneksi, $query);
+$data = mysqli_fetch_array($exec);
+?>
+<div class="card mb-3">
+    <div class="card-body">
+        <form action="modul/profile/aksi_profile.php" method="post">
+            <div class="row">
+                <div class="mb-3 col-md-4">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" 
+                    value="<?= $data['username'] ?>" readonly>
+                    </div>
+                    <div class="mb-3 col-md-4">
+                        <label for="nama_lengkap" class="form-label">Nama lengkap</label>
+                        <input type="text" class="form-control" name="nama_lengkap"
+                        value="<?= $data['nama_lengkap'] ?>">
+                    </div>
+                    <div class="mb-3 col-md-4">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" 
+                        value="<?= $data['email'] ?>">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password">
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            <label for="password_baru" class="form-label">Password baru</label>
+                            <input type="password" class="form-control" name="password_baru">
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            <label for="password_ulang" class="form-label">Ulangi password</label>
+                            <input type="password" class="form-control" name="password_ulang">
+                        </div>
+                    </div>
+                    <hr class="text-secondary">
+                    <div class="d-flex">
+                        <span class="me-auto text-gray">
+                            <?php
+                            if(isset($_SESSION['pesan'])){
+                                echo $_SESSION['pesan'];
+                                unset($_SESSION['pesan']);
+                            }
+                            ?>
+                            </span>
+                            <button type="submit" name="submit" class="btn btn-primary">Perbaharui</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+            <?php
+if(isset($_POST['submit'])){
+    session_start();
+    include_once('*../../koneksi.php');
+    $username =$_POST['username'];
+    $nama_lengkap = $_POST['nama lengkap'];
+    $email - $_POST['email'];
+    $password = $_POST['password'];
+    $password_baru = $_POST['password_baru'];
+        $password_ulang = $_POST['password_ulang'];
+        if(empty($password)){
+            $query = "UPDATE tbl_pengguna SET nama_lengkap='$nama_lengkap',
+            email= '$email' WHERE username='$username'";
+            $exec = mysqli_query($koneksi, $query);
+            if($exec){
+                $_SESSION['pesan'] = "Data profile telat diperbaharui";
+                header('location:../../dashboard.php?modul=profile');
+            }else{
+                $_SESSION['pesan'] = "Data profile gagal diperbaharui";
+                header('location:../../dashboard.php?modul=profile');
+            }
+        }else{
+            $query = "SELECT * FROM tbl_pengguna WHERE username='$username'";
+            $exec = mysqli_query($koneksi, $query);
+             $data = mysqli_fetch_array($exec);
+                 if(password_verify($password, $data['password'])){
+                     if($password_baru == $password_ulang){
+                        $password = password_hash($password_baru, PASSWORD_BCRYPT);
+                        $query = "UPDATE tbl_pengguna SET password='$password', 
+nama_lengkap='$nama_lengkap', email='$email' WHERE username='$username'";
+             $exec = mysqli_query($koneksi, $query);
+             if($exec){
+                 $_SESSION['pesan'] = "Data profile telah diperbaharui";
+                 header('location:../../dashboard.php?modul=profile');
+             }
+    }else{
+        $_SESSION['pesan'] = "Password baru tidak sesuai";
+        header('location:../../dashboard.php?modul=profile');
+}
+    }else{
+         $_SESSION['pesan'] = "Password lama tidak sesuai";
+         header('location:../../dashboard.php?modul=profile');
+    }
+ }
+    }else{
+        header('location:../../index.php');
+    }
+?>
+
+
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form action="modul/akun/aksi_akun.php?act=insert" method="post">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="nama_akun">Nama akun</label>
+                    <input type="text" class="form-control" name="nama_akun">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="jenis_akun">Jenis akun</label>
+                    <input type="text" class="form-control" name="jenis_akun">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="tipe_saldo">Tipe saldo</label>
+                    <select class="form-select" name="tipe_saldo">
+                        <option value="debit">Debit</option>
+                        <option value="kredit">Kredit</option>
+                    </select>
+                </div>
+            </div>
+            <hr class="text-secondary">
+            <div class="text-end">
+                <button type="reset" class="btn btn-secondary">Reset</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header">
+        <h3>Data Akun</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+               
+                    <tr>
+                        <th>#</th>
+                        <th>Nama Akun</th>
+                        <th>Jenis Akun</th>
+                        <th>Tipe Saldo</th>
+                        <th><i class="bi bi-gear-fill"></i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php
+$query = "SELECT * from tbl_akun";
+$exec = mysqli_query($koneksi, $query);
+$no = 1;
+while($data = mysqli_fetch_array($exec)){
+?>
+<tr>
+ <td><?= $no++ ?></td>
+ <td><?= $data['nama_akun'] ?></td>
+ <td><?= $data['jenis_akun'] ?></td>
+ <td><?= $data['tipe_saldo'] ?></td>
+<td>
+                        <td>
+                            <a href= "#editAkun<?= $data['id_akun']; ?>"class="text-decoration-none" data-bs-toggle="modal">
+                                <i class="bi bi-pencil-square text-success"></i>
+                            </a>
+                            <a href="modul/akun/aksi_akun.php?act=delete&id_akun=<?= $data['id_akun']; ?>" class="text-decoration-none">
+                                <i class="bi bi-trash text-danger"></i>
+                            </a>
+                        </td>
+                        <!-- Modal -->
+                        <div class="modal fade" id="editAkun<?= $data['id_akun']; ?>" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <form action="modul/akun/aksi_akun.php?act=update&id_akun=<?= $data['id_akun']; ?>" method="post">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h1 class="modal-title fs-5" akun_id="exampleModalLabel">Edit Data Akun</h1>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label" for="nama_akun">Nama akun</label>
+                                                <input type="text" class="form-control" name="nama_akun" value="<?= $data['nama_akun'] ;?>">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="jenis_akun">Jenis akun</label>
+                                                <input type="text" class="form-control" name="jenis_akun" value="<?= $data['jenis_akun']; ?>">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="tipe_saldo">Tipe saldo</label>
+                                                <select class="form-select" name="tipe_saldo" id="tipe_saldo">
+                                                <option value="debit" <?php if($data['tipe_saldo'] =='debit') echo 'selected' ?>>Debit</option>
+                                                <option value="kredit" <?php if($data['tipe_saldo'] =='kredit') echo 'selected' ?>>Kredit</option>
+
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="submit" class="btn btn-primary">Simpan</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </tr>
+                    <?php
+            }
+?>
+
+                </tbody>
+            </table>
+        </div>
+ </div>
+</div>
+            
